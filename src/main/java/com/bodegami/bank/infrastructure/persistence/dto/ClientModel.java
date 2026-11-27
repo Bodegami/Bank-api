@@ -1,4 +1,4 @@
-package com.bodegami.bank.infrastructure.dto;
+package com.bodegami.bank.infrastructure.persistence.dto;
 
 import jakarta.persistence.*;
 

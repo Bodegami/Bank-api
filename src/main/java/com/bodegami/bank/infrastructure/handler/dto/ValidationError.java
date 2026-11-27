@@ -1,4 +1,4 @@
-package com.bodegami.bank.application.dto;
+package com.bodegami.bank.infrastructure.handler.dto;
 
 import java.io.Serial;
 import java.util.ArrayList;

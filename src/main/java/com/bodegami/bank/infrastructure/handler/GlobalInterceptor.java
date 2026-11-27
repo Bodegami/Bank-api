@@ -1,7 +1,6 @@
-package com.bodegami.bank.application.handler;
+package com.bodegami.bank.infrastructure.handler;
 
-import com.bodegami.bank.application.dto.ValidationError;
-import jakarta.servlet.ServletRequest;
+import com.bodegami.bank.infrastructure.handler.dto.ValidationError;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

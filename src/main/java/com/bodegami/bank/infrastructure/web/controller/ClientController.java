@@ -1,8 +1,8 @@
-package com.bodegami.bank.api.controller;
+package com.bodegami.bank.infrastructure.web.controller;
 
-import com.bodegami.bank.api.dto.NewClientRequest;
-import com.bodegami.bank.api.dto.NewClientResponse;
-import com.bodegami.bank.domain.service.ClientService;
+import com.bodegami.bank.application.RegisterClientUseCase;
+import com.bodegami.bank.infrastructure.web.controller.dto.NewClientRequest;
+import com.bodegami.bank.infrastructure.web.controller.dto.NewClientResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,19 +12,19 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @RestController
-@RequestMapping("/client")
+@RequestMapping("/clients")
 public class ClientController {
 
-    private final ClientService clientService;
+    private final RegisterClientUseCase useCase;
 
-    public ClientController(ClientService clientService) {
-        this.clientService = clientService;
+    public ClientController(RegisterClientUseCase useCase) {
+        this.useCase = useCase;
     }
 
-    @PostMapping("/new")
+    @PostMapping
     public ResponseEntity<NewClientResponse> newClient(@Valid @RequestBody NewClientRequest request) {
 
-        var result = this.clientService.clientRegistration(request);
+        var result = this.useCase.register(request);
         var uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(result.id()).toUri();
 
         return ResponseEntity.created(uri).body(result);

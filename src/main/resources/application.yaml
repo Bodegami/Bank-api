@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: bank
+
+  datasource:
+    url: {DB_URL:jdbc:h2:mem:dcbapp}
+    driverClassName: org.h2.Driver
+    username: {DB_USER:sa}
+    password: {DB_PASS:password}
+
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+
+  h2:
+    console:
+      enabled: true

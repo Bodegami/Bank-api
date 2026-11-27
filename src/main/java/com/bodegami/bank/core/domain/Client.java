@@ -1,4 +1,4 @@
-package com.bodegami.bank.domain.model;
+package com.bodegami.bank.core.domain;
 
 public record Client(
         String name,

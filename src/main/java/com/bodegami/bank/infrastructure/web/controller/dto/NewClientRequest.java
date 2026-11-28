@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 public record NewClientRequest(
         @NotBlank String name,
         @NotBlank String lastName,
-        @Email String email,
+        @NotBlank @Email String email,
         @NotBlank String password
 ) {
     @Override

@@ -9,8 +9,14 @@ public class ClientModel {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(length = 30)
     private String name;
+
+    @Column(length = 50)
     private String lastName;
+
+    @Column(unique = true)
     private String email;
     private String password;
 

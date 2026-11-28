@@ -1,13 +1,19 @@
-package com.bodegami.bank.application.port.output;
+package com.bodegami.bank.infrastructure.persistence.adapter;
 
+import com.bodegami.bank.application.port.output.ClientRepositoryPort;
 import com.bodegami.bank.core.domain.Client;
+import com.bodegami.bank.infrastructure.handler.exception.RegistrationViolation;
 import com.bodegami.bank.infrastructure.persistence.ClientRepository;
 import com.bodegami.bank.infrastructure.persistence.dto.ClientModel;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
+
+import java.util.Locale;
 
 @Component
 public class ClientRepositoryAdapter implements ClientRepositoryPort {
 
+    public static final String UNIQUE_EMAIL_VIOLATION = "The e-mail '%s' already exists!";
     private final ClientRepository repository;
 
     public ClientRepositoryAdapter(ClientRepository repository) {
@@ -17,21 +23,27 @@ public class ClientRepositoryAdapter implements ClientRepositoryPort {
     @Override
     public Client create(Client client) {
 
-        ClientModel model = new ClientModel(
-                client.name(),
-                client.lastName(),
-                client.email(),
-                client.password()
-        );
+        try {
+            ClientModel model = new ClientModel(
+                    client.name(),
+                    client.lastName(),
+                    client.email(),
+                    client.password()
+            );
 
-        model = this.repository.save(model);
+            model = this.repository.save(model);
 
-        return new Client(
-                model.getId(),
-                model.getName(),
-                model.getLastName(),
-                model.getEmail(),
-                model.getPassword()
-        );
+            return new Client(
+                    model.getId(),
+                    model.getName(),
+                    model.getLastName(),
+                    model.getEmail(),
+                    model.getPassword()
+            );
+        }
+        catch (DataIntegrityViolationException e) {
+            throw new RegistrationViolation(String.format(UNIQUE_EMAIL_VIOLATION,
+                    client.email().toUpperCase(Locale.ROOT)));
+        }
     }
 }

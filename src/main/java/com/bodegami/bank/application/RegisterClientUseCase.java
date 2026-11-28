@@ -4,10 +4,11 @@ import com.bodegami.bank.application.port.output.ClientRepositoryPort;
 import com.bodegami.bank.core.domain.Client;
 import com.bodegami.bank.infrastructure.web.controller.dto.NewClientRequest;
 import com.bodegami.bank.infrastructure.web.controller.dto.NewClientResponse;
+import com.bodegami.bank.infrastructure.web.port.RegisterClientUseCasePort;
 import org.springframework.stereotype.Component;
 
 @Component
-public class RegisterClientUseCase {
+public class RegisterClientUseCase implements RegisterClientUseCasePort {
 
     private final ClientRepositoryPort repository;
 
@@ -28,14 +29,14 @@ public class RegisterClientUseCase {
                 request.password()
         );
 
-        var clientModel = this.repository.create(client);
+        var result = this.repository.create(client);
 
         // transformar no response com mapper
         return new NewClientResponse(
-                clientModel.getId(),
-                clientModel.getName(),
-                clientModel.getLastName(),
-                clientModel.getEmail()
+                result.id(),
+                result.name(),
+                result.lastName(),
+                result.email()
         );
     }
 }

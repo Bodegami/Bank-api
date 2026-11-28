@@ -15,7 +15,7 @@ public class ClientRepositoryAdapter implements ClientRepositoryPort {
     }
 
     @Override
-    public ClientModel create(Client client) {
+    public Client create(Client client) {
 
         ClientModel model = new ClientModel(
                 client.name(),
@@ -24,6 +24,14 @@ public class ClientRepositoryAdapter implements ClientRepositoryPort {
                 client.password()
         );
 
-        return this.repository.save(model);
+        model = this.repository.save(model);
+
+        return new Client(
+                model.getId(),
+                model.getName(),
+                model.getLastName(),
+                model.getEmail(),
+                model.getPassword()
+        );
     }
 }

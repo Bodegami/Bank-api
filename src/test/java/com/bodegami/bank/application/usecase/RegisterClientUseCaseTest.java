@@ -7,6 +7,7 @@ import com.bodegami.bank.core.domain.Client;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
@@ -15,11 +16,17 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class RegisterClientUseCaseTest {
+
+    private static final String HASHED = "hashed";
+    private static final String PASSWORD = "raw-password";
+    private static final String NAME = "Dev";
+    private static final String LAST_NAME = "Test";
 
     @Mock
     private ClientRepositoryPort repository;
@@ -30,63 +37,38 @@ class RegisterClientUseCaseTest {
     @InjectMocks
     private RegisterClientUseCase useCase;
 
-    private RegisterClientCommand command;
-
-    private Client client;
-
     @BeforeEach
     void setUp() {
-        when(passwordHasher.encode(any())).thenReturn("Absu35d92j");
+        when(passwordHasher.encode(anyString())).thenReturn(HASHED);
     }
 
     @Test
     void givenValidCommand_whenRegister_thenPersistsHashInsteadOfRawPassword() {
-        command = new RegisterClientCommand(
-                "Dev",
-                "Test",
-                "devtest@email.com",
-                "12345");
+        var command = this.createCommand(NAME, LAST_NAME, "devtest@email.com", PASSWORD);
 
+        useCase.register(command);
 
-        var encodedPassword = passwordHasher.encode(command.password());
-
-        client = Client.register(
-                command.name(),
-                command.lastName(),
-                command.email(),
-                encodedPassword
-        );
-
-        when(repository.create(client)).thenReturn(client);
-        var result = repository.create(client);
-
-        assertNotNull(result);
-        assertNotNull(result.password());
-        assertNotEquals(command.password(), result.password().password());
+        var captor = ArgumentCaptor.forClass(Client.class);
+        verify(repository).create(captor.capture());
+        assertEquals(HASHED, captor.getValue().password().password());
     }
 
     @Test
     void givenMixedCaseEmail_whenRegister_thenPersistsLowercaseEmail() {
-        command = new RegisterClientCommand(
-                "Dev",
-                "Test",
-                "DeVtESt@EmAiL.coM",
-                "12345");
+        var email = "DeVtESt@EmAiL.coM";
+        var command = this.createCommand(NAME, LAST_NAME, email, PASSWORD);
 
-        var encodedPassword = passwordHasher.encode(command.password());
+        useCase.register(command);
 
-        client = Client.register(
-                command.name(),
-                command.lastName(),
-                command.email(),
-                encodedPassword
+        var captor = ArgumentCaptor.forClass(Client.class);
+        verify(repository).create(captor.capture());
+        assertNotEquals(email, captor.getValue().email());
+        assertEquals(email.toLowerCase(Locale.ROOT), captor.getValue().email());
+    }
+
+    private RegisterClientCommand createCommand(String name, String lastName, String email, String password) {
+        return new RegisterClientCommand(
+                name, lastName, email, password
         );
-
-        when(repository.create(client)).thenReturn(client);
-        var result = repository.create(client);
-
-        assertNotNull(result);
-        assertNotEquals(command.email(), result.email());
-        assertEquals(command.email().toLowerCase(Locale.ROOT), result.email());
     }
 }

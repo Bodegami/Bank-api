@@ -29,14 +29,6 @@ public class RegisterClientUseCase implements RegisterClientUseCasePort {
                 encodedPassword
         );
 
-        var result = this.repository.create(client);
-
-        return new Client(
-                result.id(),
-                result.name(),
-                result.lastName(),
-                result.email(),
-                result.password()
-        );
+        return this.repository.create(client);
     }
 }

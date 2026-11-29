@@ -2,7 +2,7 @@ package com.bodegami.bank.infrastructure.persistence.adapter;
 
 import com.bodegami.bank.application.port.output.ClientRepositoryPort;
 import com.bodegami.bank.core.domain.Client;
-import com.bodegami.bank.infrastructure.handler.exception.RegistrationViolation;
+import com.bodegami.bank.core.exception.EmailAlreadyRegisteredException;
 import com.bodegami.bank.infrastructure.persistence.ClientRepository;
 import com.bodegami.bank.infrastructure.persistence.dto.ClientModel;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -25,9 +25,9 @@ public class ClientRepositoryAdapter implements ClientRepositoryPort {
 
         try {
             ClientModel model = new ClientModel(
-                    client.name(),
-                    client.lastName(),
-                    client.email(),
+                    client.name().toLowerCase(Locale.ROOT),
+                    client.lastName().toLowerCase(Locale.ROOT),
+                    client.email().toLowerCase(Locale.ROOT),
                     client.password()
             );
 
@@ -42,8 +42,8 @@ public class ClientRepositoryAdapter implements ClientRepositoryPort {
             );
         }
         catch (DataIntegrityViolationException e) {
-            throw new RegistrationViolation(String.format(UNIQUE_EMAIL_VIOLATION,
-                    client.email().toUpperCase(Locale.ROOT)));
+            throw new EmailAlreadyRegisteredException(String.format(UNIQUE_EMAIL_VIOLATION,
+                    client.email()), e);
         }
     }
 }

@@ -2,7 +2,7 @@ package com.bodegami.bank.infrastructure.handler;
 
 import com.bodegami.bank.infrastructure.handler.dto.StandardError;
 import com.bodegami.bank.infrastructure.handler.dto.ValidationError;
-import com.bodegami.bank.infrastructure.handler.exception.RegistrationViolation;
+import com.bodegami.bank.core.exception.EmailAlreadyRegisteredException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,15 +17,15 @@ import java.time.Instant;
 public class GlobalInterceptor {
 
     private static final HttpStatus BAD_REQUEST = HttpStatus.BAD_REQUEST;
-    private static final HttpStatus UNPROCESSABLE_CONTENT = HttpStatus.UNPROCESSABLE_CONTENT;
+    private static final HttpStatus CONFLICT = HttpStatus.CONFLICT;
 
     @ExceptionHandler(exception = MethodArgumentNotValidException.class)
-    public ResponseEntity<ValidationError> validationException(MethodArgumentNotValidException ex,
+    public ResponseEntity<ValidationError> invalidInputValidation(MethodArgumentNotValidException ex,
                                                                HttpServletRequest request) {
         var err = new ValidationError();
         err.setTimestamp(Instant.now());
         err.setStatus(BAD_REQUEST.value());
-        err.setError("Validation exception");
+        err.setError("Invalid parameters");
         err.setMessage("Bad Request");
         err.setPath(request.getRequestURI());
 
@@ -36,16 +36,16 @@ public class GlobalInterceptor {
         return ResponseEntity.status(BAD_REQUEST).body(err);
     }
 
-    @ExceptionHandler(exception = RegistrationViolation.class)
-    public ResponseEntity<StandardError> uniqueEmailViolation(RegistrationViolation ex,
+    @ExceptionHandler(exception = EmailAlreadyRegisteredException.class)
+    public ResponseEntity<StandardError> emailAlreadyRegisteredViolation(EmailAlreadyRegisteredException ex,
                                                               HttpServletRequest request) {
         var err = new StandardError();
         err.setTimestamp(Instant.now());
-        err.setStatus(UNPROCESSABLE_CONTENT.value());
-        err.setError("Data Integrity Violation");
+        err.setStatus(CONFLICT.value());
+        err.setError("Email already exists!");
         err.setMessage(ex.getMessage());
         err.setPath(request.getRequestURI());
 
-        return ResponseEntity.status(UNPROCESSABLE_CONTENT).body(err);
+        return ResponseEntity.status(CONFLICT).body(err);
     }
 }

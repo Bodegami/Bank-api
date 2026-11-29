@@ -8,12 +8,11 @@ import com.bodegami.bank.infrastructure.persistence.dto.ClientModel;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
-import java.util.Locale;
 
 @Component
 public class ClientRepositoryAdapter implements ClientRepositoryPort {
 
-    public static final String UNIQUE_EMAIL_VIOLATION = "The e-mail '%s' already exists!";
+    private static final String UNIQUE_EMAIL_VIOLATION = "The e-mail '%s' already exists!";
     private final ClientRepository repository;
 
     public ClientRepositoryAdapter(ClientRepository repository) {
@@ -25,9 +24,9 @@ public class ClientRepositoryAdapter implements ClientRepositoryPort {
 
         try {
             ClientModel model = new ClientModel(
-                    client.name().toLowerCase(Locale.ROOT),
-                    client.lastName().toLowerCase(Locale.ROOT),
-                    client.email().toLowerCase(Locale.ROOT),
+                    client.name(),
+                    client.lastName(),
+                    client.email(),
                     client.password()
             );
 

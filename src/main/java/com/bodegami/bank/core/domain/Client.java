@@ -1,5 +1,7 @@
 package com.bodegami.bank.core.domain;
 
+import java.util.Locale;
+
 public record Client(
         Long id,
         String name,
@@ -7,8 +9,9 @@ public record Client(
         String email,
         String password
 ) {
-    public Client(String name, String lastName, String email, String password) {
-        this(null, name, lastName, email, password);
+
+    public static Client register(String name, String lastName, String email, String passwordHash) {
+        return new Client(null, name, lastName, email.toLowerCase(Locale.ROOT), passwordHash);
     }
 
     @Override

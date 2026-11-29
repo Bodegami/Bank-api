@@ -8,7 +8,7 @@ public record NewClientRequest(
         @NotBlank @Size(max = 30) String name,
         @NotBlank @Size(max = 50) String lastName,
         @NotBlank @Email String email,
-        @NotBlank String password
+        @NotBlank @Size(min = 8, max = 70) String password
 ) {
     @Override
     public String toString() {

@@ -2,10 +2,11 @@ package com.bodegami.bank.infrastructure.web.controller.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 public record NewClientRequest(
-        @NotBlank String name,
-        @NotBlank String lastName,
+        @NotBlank @Size(max = 30) String name,
+        @NotBlank @Size(max = 50) String lastName,
         @NotBlank @Email String email,
         @NotBlank String password
 ) {

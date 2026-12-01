@@ -2,7 +2,7 @@ package com.bodegami.bank.infrastructure.persistence.adapter;
 
 import com.bodegami.bank.application.port.output.ClientRepositoryPort;
 import com.bodegami.bank.core.domain.Client;
-import com.bodegami.bank.core.domain.Password;
+import com.bodegami.bank.core.domain.PasswordHash;
 import com.bodegami.bank.core.exception.EmailAlreadyRegisteredException;
 import com.bodegami.bank.infrastructure.persistence.ClientRepository;
 import com.bodegami.bank.infrastructure.persistence.dto.ClientModel;
@@ -28,7 +28,7 @@ public class ClientRepositoryAdapter implements ClientRepositoryPort {
                     client.name(),
                     client.lastName(),
                     client.email(),
-                    client.password().password()
+                    client.passwordHash().value()
             );
 
             model = this.repository.save(model);
@@ -38,7 +38,7 @@ public class ClientRepositoryAdapter implements ClientRepositoryPort {
                     model.getName(),
                     model.getLastName(),
                     model.getEmail(),
-                    new Password(
+                    new PasswordHash(
                             model.getPassword()
                     )
             );

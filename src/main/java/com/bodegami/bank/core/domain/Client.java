@@ -7,15 +7,10 @@ public record Client(
         String name,
         String lastName,
         String email,
-        Password password
+        PasswordHash passwordHash
 ) {
-
-    public Client(String name, String lastName, String email, String passwordHash) {
-        this(null, name, lastName, email.toLowerCase(Locale.ROOT), new Password(passwordHash));
-    }
-
     public static Client register(String name, String lastName, String email, String passwordHash) {
-        return new Client(null, name, lastName, email.toLowerCase(Locale.ROOT), new Password(passwordHash));
+        return new Client(null, name, lastName, email.toLowerCase(Locale.ROOT), new PasswordHash(passwordHash));
     }
 
     @Override

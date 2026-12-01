@@ -4,6 +4,7 @@ import com.bodegami.bank.application.port.input.RegisterClientCommand;
 import com.bodegami.bank.application.port.output.ClientRepositoryPort;
 import com.bodegami.bank.application.port.output.PasswordHasherPort;
 import com.bodegami.bank.core.domain.Client;
+import org.apache.coyote.BadRequestException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,22 +17,21 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class RegisterClientUseCaseTest {
 
     private static final String HASHED = "hashed";
-    private static final String PASSWORD = "raw-password";
+    private static final String PASSWORD = "raw-value";
     private static final String NAME = "Dev";
     private static final String LAST_NAME = "Test";
+    private static final String EMAIL = "devtest@email.com";
 
     @Mock
     private ClientRepositoryPort repository;
 
-    @Spy
+    @Mock
     private PasswordHasherPort passwordHasher;
 
     @InjectMocks
@@ -39,18 +39,18 @@ class RegisterClientUseCaseTest {
 
     @BeforeEach
     void setUp() {
-        when(passwordHasher.encode(anyString())).thenReturn(HASHED);
+        when(passwordHasher.encode(PASSWORD)).thenReturn(HASHED);
     }
 
     @Test
     void givenValidCommand_whenRegister_thenPersistsHashInsteadOfRawPassword() {
-        var command = this.createCommand(NAME, LAST_NAME, "devtest@email.com", PASSWORD);
+        var command = this.createCommand(NAME, LAST_NAME, EMAIL, PASSWORD);
 
         useCase.register(command);
 
         var captor = ArgumentCaptor.forClass(Client.class);
         verify(repository).create(captor.capture());
-        assertEquals(HASHED, captor.getValue().password().password());
+        assertEquals(HASHED, captor.getValue().passwordHash().value());
     }
 
     @Test

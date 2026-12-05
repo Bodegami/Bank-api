@@ -1,6 +1,5 @@
-package com.bodegami.bank.application.port.input;
+package com.bodegami.bank.core.domain;
 
-import com.bodegami.bank.core.domain.RawPassword;
 import com.bodegami.bank.core.exception.InvalidPasswordException;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +16,7 @@ class RawPasswordTest {
     }
 
     @Test
-    void givenPasswordOver70Bytes_whenCreate_DoesNotThrowsInvalidPasswordException() {
+    void givenPasswordWithExactly72Bytes_whenCreate_thenDoesNotThrow() {
         var value = "あ".repeat(24);
 
         assertDoesNotThrow(() -> new RawPassword(value));

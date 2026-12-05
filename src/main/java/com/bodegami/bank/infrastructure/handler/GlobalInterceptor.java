@@ -1,5 +1,6 @@
 package com.bodegami.bank.infrastructure.handler;
 
+import com.bodegami.bank.core.exception.InvalidPasswordException;
 import com.bodegami.bank.infrastructure.handler.dto.StandardError;
 import com.bodegami.bank.infrastructure.handler.dto.ValidationError;
 import com.bodegami.bank.core.exception.EmailAlreadyRegisteredException;
@@ -47,5 +48,18 @@ public class GlobalInterceptor {
         err.setPath(request.getRequestURI());
 
         return ResponseEntity.status(CONFLICT).body(err);
+    }
+
+    @ExceptionHandler(exception = InvalidPasswordException.class)
+    public ResponseEntity<StandardError> invalidPasswordViolation(InvalidPasswordException ex,
+                                                                  HttpServletRequest request) {
+        var err = new StandardError();
+        err.setTimestamp(Instant.now());
+        err.setStatus(BAD_REQUEST.value());
+        err.setError(ex.getMessage());
+        err.setMessage(ex.getMessage());
+        err.setPath(request.getRequestURI());
+
+        return ResponseEntity.status(BAD_REQUEST).body(err);
     }
 }

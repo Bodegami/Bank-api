@@ -14,7 +14,7 @@ public record RawPassword(
 
     private static void validatePassUTF(String value) {
         if (value == null) {
-            throw new InvalidPasswordException("Password mus not be null or empty!");
+            throw new InvalidPasswordException("Password must not be null!");
         }
 
         if (value.getBytes(StandardCharsets.UTF_8).length > 72) {

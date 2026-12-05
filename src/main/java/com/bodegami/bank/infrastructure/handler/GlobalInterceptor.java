@@ -56,7 +56,7 @@ public class GlobalInterceptor {
         var err = new StandardError();
         err.setTimestamp(Instant.now());
         err.setStatus(BAD_REQUEST.value());
-        err.setError(ex.getMessage());
+        err.setError("Invalid password!");
         err.setMessage(ex.getMessage());
         err.setPath(request.getRequestURI());
 

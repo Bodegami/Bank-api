@@ -1,6 +1,8 @@
 package com.bodegami.bank.infrastructure.security;
 
+import com.bodegami.bank.core.domain.RawPassword;
 import com.bodegami.bank.application.port.output.PasswordHasherPort;
+import com.bodegami.bank.core.domain.PasswordHash;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -14,7 +16,8 @@ public class BCryptPasswordHasher implements PasswordHasherPort {
     }
 
     @Override
-    public String encode(String password) {
-        return passwordEncoder.encode(password);
+    public PasswordHash encode(RawPassword password) {
+        var passwordEncoded =  passwordEncoder.encode(password.value());
+        return new PasswordHash(passwordEncoded);
     }
 }

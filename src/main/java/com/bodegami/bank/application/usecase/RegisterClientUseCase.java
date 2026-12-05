@@ -20,13 +20,13 @@ public class RegisterClientUseCase implements RegisterClientUseCasePort {
     }
 
     public Client register(RegisterClientCommand command) {
-        String encodedPassword = this.passwordHasherPort.encode(command.password());
+        var encodedPassword = this.passwordHasherPort.encode(command.password());
 
         Client client = Client.register(
                 command.name(),
                 command.lastName(),
                 command.email(),
-                encodedPassword
+                encodedPassword.value()
         );
 
         return this.repository.create(client);

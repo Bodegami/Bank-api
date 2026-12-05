@@ -1,17 +1,17 @@
 package com.bodegami.bank.application.usecase;
 
+import com.bodegami.bank.core.domain.RawPassword;
 import com.bodegami.bank.application.port.input.RegisterClientCommand;
 import com.bodegami.bank.application.port.output.ClientRepositoryPort;
 import com.bodegami.bank.application.port.output.PasswordHasherPort;
 import com.bodegami.bank.core.domain.Client;
-import org.apache.coyote.BadRequestException;
+import com.bodegami.bank.core.domain.PasswordHash;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Locale;
@@ -39,7 +39,7 @@ class RegisterClientUseCaseTest {
 
     @BeforeEach
     void setUp() {
-        when(passwordHasher.encode(PASSWORD)).thenReturn(HASHED);
+        when(passwordHasher.encode(new RawPassword(PASSWORD))).thenReturn(new PasswordHash(HASHED));
     }
 
     @Test
@@ -68,7 +68,7 @@ class RegisterClientUseCaseTest {
 
     private RegisterClientCommand createCommand(String name, String lastName, String email, String password) {
         return new RegisterClientCommand(
-                name, lastName, email, password
+                name, lastName, email, new RawPassword(password)
         );
     }
 }

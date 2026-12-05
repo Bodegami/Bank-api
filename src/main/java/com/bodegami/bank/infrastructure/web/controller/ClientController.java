@@ -1,5 +1,6 @@
 package com.bodegami.bank.infrastructure.web.controller;
 
+import com.bodegami.bank.core.domain.RawPassword;
 import com.bodegami.bank.application.port.input.RegisterClientCommand;
 import com.bodegami.bank.infrastructure.web.controller.dto.NewClientRequest;
 import com.bodegami.bank.infrastructure.web.controller.dto.NewClientResponse;
@@ -29,7 +30,7 @@ public class ClientController {
                 request.name(),
                 request.lastName(),
                 request.email(),
-                request.password()
+                new RawPassword(request.password())
         );
 
         var result = this.useCase.register(command);

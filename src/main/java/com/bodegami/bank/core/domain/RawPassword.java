@@ -1,4 +1,4 @@
-package com.bodegami.bank.application.port.input;
+package com.bodegami.bank.core.domain;
 
 import com.bodegami.bank.core.exception.InvalidPasswordException;
 
@@ -13,8 +13,12 @@ public record RawPassword(
     }
 
     private static void validatePassUTF(String value) {
+        if (value == null) {
+            throw new InvalidPasswordException("Password mus not be null or empty!");
+        }
+
         if (value.getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new InvalidPasswordException("Invalid password! Please, try again with another password.");
+            throw new InvalidPasswordException("Password invalid, try another password!");
         }
     }
 

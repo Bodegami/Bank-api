@@ -26,7 +26,7 @@ public class RegisterClientUseCase implements RegisterClientUseCasePort {
                 command.name(),
                 command.lastName(),
                 command.email(),
-                encodedPassword.value()
+                encodedPassword
         );
 
         return this.repository.create(client);

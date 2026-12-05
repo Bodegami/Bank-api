@@ -9,8 +9,8 @@ public record Client(
         String email,
         PasswordHash passwordHash
 ) {
-    public static Client register(String name, String lastName, String email, String passwordHash) {
-        return new Client(null, name, lastName, email.toLowerCase(Locale.ROOT), new PasswordHash(passwordHash));
+    public static Client register(String name, String lastName, String email, PasswordHash password) {
+        return new Client(null, name, lastName, email.toLowerCase(Locale.ROOT), password);
     }
 
     @Override

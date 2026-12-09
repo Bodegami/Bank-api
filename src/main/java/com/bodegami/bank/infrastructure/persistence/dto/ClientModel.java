@@ -3,7 +3,7 @@ package com.bodegami.bank.infrastructure.persistence.dto;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "client")
+@Table(name = "client", uniqueConstraints={@UniqueConstraint(name = "uk_client_email", columnNames={"email"})})
 public class ClientModel {
 
     @Id
@@ -16,7 +16,6 @@ public class ClientModel {
     @Column(length = 50)
     private String lastName;
 
-    @Column(unique = true)
     private String email;
     private String password;
 

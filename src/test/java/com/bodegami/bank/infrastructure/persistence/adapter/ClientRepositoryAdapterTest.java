@@ -4,10 +4,10 @@ import com.bodegami.bank.core.domain.Client;
 import com.bodegami.bank.core.domain.PasswordHash;
 import com.bodegami.bank.core.exception.EmailAlreadyRegisteredException;
 import com.bodegami.bank.infrastructure.persistence.ClientRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.TestConstructor;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -31,33 +31,22 @@ class ClientRepositoryAdapterTest {
         this.adapter = adapter;
     }
 
-    @BeforeEach
-    void setUp() {
-        this.repository.flush();
-    }
-
     @Test
-    void givenAEmailAlreadyExists_whenCreate_shouldThrownEmailAlreadyRegisteredException() {
-        Client client_1 = this.createClient(NAME, LAST_NAME, EMAIL,PASSWORD);
-        Client result_1 = adapter.create(client_1);
+    void givenAnExistingEmail_whenCreate_thenThrowsEmailAlreadyRegisteredException() {
+        Client client = this.createClient(NAME, LAST_NAME, EMAIL,PASSWORD);
+        Client existingClient = adapter.create(client);
 
-        Client client_2 = this.createClient(
-                "dev",
-                "test",
-                EMAIL,
-                "password_hashed_2"
-        );
 
-        assertThrows(EmailAlreadyRegisteredException.class, () -> adapter.create(client_2));
+        assertThrows(EmailAlreadyRegisteredException.class, () -> adapter.create(client));
     }
 
     @Test
     void givenAInvalidName_whenCreate_shouldThrownException() {
-        String invalidNameWith31Caracteres = "abcde_fghij_lmnop_qrstu_vxyzw_ABCDE";
+        String invalidNameWith31Caracteres = "a".repeat(31);
 
         Client client_1 = this.createClient(invalidNameWith31Caracteres, LAST_NAME, EMAIL,PASSWORD);
 
-        assertThrows(RuntimeException.class, () -> adapter.create(client_1));
+        assertThrows(DataIntegrityViolationException.class, () -> adapter.create(client_1));
     }
 
     private Client createClient(String name, String lastName, String email, String password) {

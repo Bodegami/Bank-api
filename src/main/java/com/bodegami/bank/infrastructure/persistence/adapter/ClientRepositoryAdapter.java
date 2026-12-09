@@ -52,7 +52,7 @@ public class ClientRepositoryAdapter implements ClientRepositoryPort {
                         client.email()), ex);
             }
 
-            throw new RuntimeException(ex.getMessage());
+            throw ex;
         }
     }
 }

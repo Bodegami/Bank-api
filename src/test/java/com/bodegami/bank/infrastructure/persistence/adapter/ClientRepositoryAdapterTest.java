@@ -3,7 +3,6 @@ package com.bodegami.bank.infrastructure.persistence.adapter;
 import com.bodegami.bank.core.domain.Client;
 import com.bodegami.bank.core.domain.PasswordHash;
 import com.bodegami.bank.core.exception.EmailAlreadyRegisteredException;
-import com.bodegami.bank.infrastructure.persistence.ClientRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
@@ -23,40 +22,35 @@ class ClientRepositoryAdapterTest {
     private static final String EMAIL = "dev_test@email.com";
     private static final String PASSWORD = "password_hashed";
 
-    private final ClientRepository repository;
     private final ClientRepositoryAdapter adapter;
 
-    ClientRepositoryAdapterTest(ClientRepository repository, ClientRepositoryAdapter adapter) {
-        this.repository = repository;
+    ClientRepositoryAdapterTest(ClientRepositoryAdapter adapter) {
         this.adapter = adapter;
     }
 
     @Test
     void givenAnExistingEmail_whenCreate_thenThrowsEmailAlreadyRegisteredException() {
-        Client client = this.createClient(NAME, LAST_NAME, EMAIL,PASSWORD);
-        Client existingClient = adapter.create(client);
-
+        Client client = this.createClient(NAME);
+        adapter.create(client);
 
         assertThrows(EmailAlreadyRegisteredException.class, () -> adapter.create(client));
     }
 
     @Test
-    void givenAInvalidName_whenCreate_shouldThrownException() {
-        String invalidNameWith31Caracteres = "a".repeat(31);
+    void givenATooLongName_whenCreate_thenThrowsDataIntegrityViolationException() {
+        String invalidNameWith31Chars = "a".repeat(31);
+        Client client = this.createClient(invalidNameWith31Chars);
 
-        Client client_1 = this.createClient(invalidNameWith31Caracteres, LAST_NAME, EMAIL,PASSWORD);
-
-        assertThrows(DataIntegrityViolationException.class, () -> adapter.create(client_1));
+        assertThrows(DataIntegrityViolationException.class, () -> adapter.create(client));
     }
 
-    private Client createClient(String name, String lastName, String email, String password) {
+    private Client createClient(String name) {
         return new Client(
                 null,
                 name,
-                lastName,
-                email,
-                new PasswordHash(password)
+                ClientRepositoryAdapterTest.LAST_NAME,
+                ClientRepositoryAdapterTest.EMAIL,
+                new PasswordHash(ClientRepositoryAdapterTest.PASSWORD)
         );
     }
-
 }

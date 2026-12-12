@@ -7,23 +7,29 @@ import com.bodegami.bank.core.domain.PasswordHash;
 import com.bodegami.bank.core.domain.RawPassword;
 import com.bodegami.bank.core.exception.EmailAlreadyRegisteredException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.stream.Stream;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(ClientController.class)
 class ClientControllerTest {
     private static final String NAME = "Dev";
-    private static final String LAST_NAME = "Bodegami";
-    private static final String EMAIL = "devbodegami@email.com";
+    private static final String LAST_NAME = "Test";
+    private static final String EMAIL = "devtest@email.com";
     private static final String PASSWORD = "password";
 
     @Autowired
@@ -80,9 +86,53 @@ class ClientControllerTest {
                 .andExpect(jsonPath("$.message").value(expectedMessage));
     }
 
+    @ParameterizedTest
+    @MethodSource("provideParametersForRequest")
+    void givenAnInvalidParameter_whenPost_thenReturns400WithError(String name, String lastName, String email, String password) throws Exception {
+        String input = this.createJsonBody(name, lastName, email, password);
+
+        mvc.perform(post("/clients")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(input))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Invalid parameters"));
+        verifyNoInteractions(useCase);
+    }
+
+    private static Stream<Arguments> provideParametersForRequest() {
+        return Stream.of(
+                Arguments.of("", LAST_NAME, EMAIL, PASSWORD),
+                Arguments.of("       ", LAST_NAME, EMAIL, PASSWORD),
+                Arguments.of("a".repeat(31), LAST_NAME, EMAIL, PASSWORD),
+                Arguments.of("a".repeat(1), LAST_NAME, EMAIL, PASSWORD),
+                Arguments.of(null, LAST_NAME, EMAIL, PASSWORD),
+                Arguments.of(NAME, "", EMAIL, PASSWORD),
+                Arguments.of(NAME, "       ", EMAIL, PASSWORD),
+                Arguments.of(NAME, "a".repeat(51), EMAIL, PASSWORD),
+                Arguments.of(NAME, "a".repeat(1), EMAIL, PASSWORD),
+                Arguments.of(NAME, null, EMAIL, PASSWORD),
+                Arguments.of(NAME, LAST_NAME, "", PASSWORD),
+                Arguments.of(NAME, LAST_NAME, "      ", PASSWORD),
+                Arguments.of(NAME, LAST_NAME, "a".repeat(7), PASSWORD),
+                Arguments.of(NAME, LAST_NAME, "a".repeat(95) + "@a.com", PASSWORD),
+                Arguments.of(NAME, LAST_NAME, null, PASSWORD),
+                Arguments.of(NAME, LAST_NAME, "invalid_emailemail.com.br", PASSWORD),
+                Arguments.of(NAME, LAST_NAME, EMAIL, ""),
+                Arguments.of(NAME, LAST_NAME, EMAIL, "      "),
+                Arguments.of(NAME, LAST_NAME, EMAIL, null),
+                Arguments.of(NAME, LAST_NAME, EMAIL, "a".repeat(255)),
+                Arguments.of(NAME, LAST_NAME, EMAIL, "a".repeat(7))
+        );
+    }
+
+    private static String q(String v) {
+        return v == null ? "null" : "\"" + v + "\"";
+    }
+
     private String createJsonBody(String name, String lastName, String email, String password) {
         return """
-            {"name":"%s","lastName":"%s","email":"%s","password":"%s"}
-            """.formatted(name, lastName, email, password);
+            {"name":%s,"lastName":%s,"email":%s,"password":%s}
+            """.formatted(q(name), q(lastName), q(email), q(password));
     }
 }

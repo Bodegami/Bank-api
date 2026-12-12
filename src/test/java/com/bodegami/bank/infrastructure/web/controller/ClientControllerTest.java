@@ -63,7 +63,7 @@ class ClientControllerTest {
     }
 
     @Test
-    void givenInvalidEmailRequest_whenPost_thenReturns409WithError() throws Exception {
+    void givenAlreadyRegisteredEmail_whenPost_thenReturns409WithError() throws Exception {
         String input = this.createJsonBody(NAME, LAST_NAME, EMAIL, PASSWORD);
 
         String expectedMessage = String.format("The e-mail '%s' already exists!", EMAIL);

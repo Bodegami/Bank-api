@@ -1,7 +1,7 @@
 package com.bodegami.bank.infrastructure.web.controller;
 
-import com.bodegami.bank.application.port.input.RawEmail;
-import com.bodegami.bank.application.port.input.RawPassword;
+import com.bodegami.bank.core.domain.Email;
+import com.bodegami.bank.core.domain.RawPassword;
 import com.bodegami.bank.application.port.input.RegisterClientCommand;
 import com.bodegami.bank.infrastructure.web.controller.dto.NewClientRequest;
 import com.bodegami.bank.infrastructure.web.controller.dto.NewClientResponse;
@@ -30,7 +30,7 @@ public class ClientController {
         var command = new RegisterClientCommand(
                 request.name(),
                 request.lastName(),
-                new RawEmail(request.email()),
+                new Email(request.email()),
                 new RawPassword(request.password())
         );
 

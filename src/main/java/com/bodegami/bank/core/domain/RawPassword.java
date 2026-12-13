@@ -1,4 +1,4 @@
-package com.bodegami.bank.application.port.input;
+package com.bodegami.bank.core.domain;
 
 import com.bodegami.bank.core.exception.InvalidPasswordException;
 

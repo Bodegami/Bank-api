@@ -1,9 +1,12 @@
 package com.bodegami.bank.application.port.input;
 
+import com.bodegami.bank.core.domain.Email;
+import com.bodegami.bank.core.domain.RawPassword;
+
 public record RegisterClientCommand(
         String name,
         String lastName,
-        RawEmail email,
+        Email email,
         RawPassword password
 ) {
     @Override

@@ -1,6 +1,5 @@
 package com.bodegami.bank.core.domain;
 
-import com.bodegami.bank.application.port.input.RawEmail;
 import com.bodegami.bank.core.exception.InvalidEmailException;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -15,16 +14,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class RawEmailTest {
+class EmailTest {
 
     @ParameterizedTest
     @MethodSource("provideEmailsToNormalize")
     void givenAEmail_whenCreate_shouldNormalizeBeforeCreate(String email) {
         var expectedEmail = email.trim().toLowerCase(Locale.ROOT);
-        var result = assertDoesNotThrow(() -> new RawEmail(email));
+        var result = assertDoesNotThrow(() -> new Email(email));
 
         assertNotNull(result);
-        assertInstanceOf(RawEmail.class, result);
+        assertInstanceOf(Email.class, result);
         assertEquals(expectedEmail, result.value());
     }
 
@@ -39,7 +38,7 @@ class RawEmailTest {
     @ParameterizedTest
     @MethodSource("provideInvalidEmails")
     void givenInvalidEmailFormated_whenCreate_shouldThrowException(String email, String error) {
-        var resultError = assertThrows(InvalidEmailException.class, () -> new RawEmail(email));
+        var resultError = assertThrows(InvalidEmailException.class, () -> new Email(email));
         assertEquals(error, resultError.getLocalizedMessage());
     }
 

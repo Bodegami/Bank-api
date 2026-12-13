@@ -3,10 +3,9 @@ package com.bodegami.bank.infrastructure.web.controller;
 import com.bodegami.bank.application.port.input.RegisterClientCommand;
 import com.bodegami.bank.application.port.input.RegisterClientUseCasePort;
 import com.bodegami.bank.core.domain.Client;
-import com.bodegami.bank.application.port.input.RawEmail;
 import com.bodegami.bank.core.domain.Email;
 import com.bodegami.bank.core.domain.PasswordHash;
-import com.bodegami.bank.application.port.input.RawPassword;
+import com.bodegami.bank.core.domain.RawPassword;
 import com.bodegami.bank.core.exception.EmailAlreadyRegisteredException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -93,7 +92,7 @@ class ClientControllerTest {
         String expectedMessage = String.format("The e-mail '%s' already exists!", EMAIL);
         doThrow(new EmailAlreadyRegisteredException(expectedMessage, new Throwable("Data Integrity Violation!")))
                 .when(useCase)
-                .register(new RegisterClientCommand(NAME, LAST_NAME, new RawEmail(EMAIL), new RawPassword(PASSWORD)));
+                .register(new RegisterClientCommand(NAME, LAST_NAME, new Email(EMAIL), new RawPassword(PASSWORD)));
 
         mvc.perform(post("/clients")
                         .contentType(MediaType.APPLICATION_JSON)

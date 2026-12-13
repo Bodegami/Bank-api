@@ -1,6 +1,5 @@
 package com.bodegami.bank.core.domain;
 
-
 public record Client(
         Long id,
         String name,

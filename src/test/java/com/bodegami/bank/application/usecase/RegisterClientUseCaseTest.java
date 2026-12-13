@@ -1,7 +1,7 @@
 package com.bodegami.bank.application.usecase;
 
-import com.bodegami.bank.application.port.input.RawEmail;
-import com.bodegami.bank.application.port.input.RawPassword;
+import com.bodegami.bank.core.domain.Email;
+import com.bodegami.bank.core.domain.RawPassword;
 import com.bodegami.bank.application.port.input.RegisterClientCommand;
 import com.bodegami.bank.application.port.output.ClientRepositoryPort;
 import com.bodegami.bank.application.port.output.PasswordHasherPort;
@@ -17,8 +17,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class RegisterClientUseCaseTest {
@@ -45,7 +47,7 @@ class RegisterClientUseCaseTest {
 
     @Test
     void givenValidCommand_whenRegister_thenPersistsHashInsteadOfRawPassword() {
-        var command = this.createCommand(NAME, LAST_NAME, EMAIL, PASSWORD);
+        var command = this.createCommand(EMAIL);
 
         useCase.register(command);
 
@@ -57,19 +59,19 @@ class RegisterClientUseCaseTest {
     @Test
     void givenMixedCaseEmail_whenRegister_thenPersistsLowercaseEmail() {
         var email = "DeVtESt@EmAiL.coM";
-        var command = this.createCommand(NAME, LAST_NAME, email, PASSWORD);
+        var command = this.createCommand(email);
 
         useCase.register(command);
 
         var captor = ArgumentCaptor.forClass(Client.class);
         verify(repository).create(captor.capture());
-        assertNotEquals(email, captor.getValue().email());
+        assertNotEquals(email, captor.getValue().email().value());
         assertEquals(email.toLowerCase(Locale.ROOT), captor.getValue().email().value());
     }
 
-    private RegisterClientCommand createCommand(String name, String lastName, String email, String password) {
+    private RegisterClientCommand createCommand(String email) {
         return new RegisterClientCommand(
-                name, lastName, new RawEmail(email), new RawPassword(password)
+                NAME, LAST_NAME, new Email(email), new RawPassword(PASSWORD)
         );
     }
 }

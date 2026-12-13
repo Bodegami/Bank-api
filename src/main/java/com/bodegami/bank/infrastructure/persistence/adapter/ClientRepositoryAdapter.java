@@ -1,8 +1,8 @@
 package com.bodegami.bank.infrastructure.persistence.adapter;
 
+import com.bodegami.bank.core.domain.Email;
 import com.bodegami.bank.application.port.output.ClientRepositoryPort;
 import com.bodegami.bank.core.domain.Client;
-import com.bodegami.bank.core.domain.Email;
 import com.bodegami.bank.core.domain.PasswordHash;
 import com.bodegami.bank.core.exception.EmailAlreadyRegisteredException;
 import com.bodegami.bank.infrastructure.persistence.ClientRepository;

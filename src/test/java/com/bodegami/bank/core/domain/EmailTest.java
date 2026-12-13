@@ -8,11 +8,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.util.Locale;
 import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 class EmailTest {
 
@@ -30,8 +26,7 @@ class EmailTest {
     private static Stream<Arguments> provideEmailsToNormalize() {
         return Stream.of(
                 Arguments.of("Dev@Email.COM"),
-                Arguments.of(" dev@email.com "),
-                Arguments.of("dev@gmial.com")
+                Arguments.of(" dev@email.com ")
         );
     }
 

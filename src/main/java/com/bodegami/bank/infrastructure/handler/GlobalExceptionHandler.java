@@ -1,5 +1,6 @@
 package com.bodegami.bank.infrastructure.handler;
 
+import com.bodegami.bank.core.exception.InvalidEmailException;
 import com.bodegami.bank.core.exception.InvalidPasswordException;
 import com.bodegami.bank.infrastructure.handler.dto.StandardError;
 import com.bodegami.bank.infrastructure.handler.dto.ValidationError;
@@ -57,6 +58,19 @@ public class GlobalExceptionHandler {
         err.setTimestamp(Instant.now());
         err.setStatus(BAD_REQUEST.value());
         err.setError("Invalid password!");
+        err.setMessage(ex.getMessage());
+        err.setPath(request.getRequestURI());
+
+        return ResponseEntity.status(BAD_REQUEST).body(err);
+    }
+
+    @ExceptionHandler(exception = InvalidEmailException.class)
+    public ResponseEntity<StandardError> invalidEmailViolation(InvalidEmailException ex,
+                                                               HttpServletRequest request) {
+        var err = new StandardError();
+        err.setTimestamp(Instant.now());
+        err.setStatus(BAD_REQUEST.value());
+        err.setError("Invalid email!");
         err.setMessage(ex.getMessage());
         err.setPath(request.getRequestURI());
 

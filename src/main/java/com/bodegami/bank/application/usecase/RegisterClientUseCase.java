@@ -5,6 +5,7 @@ import com.bodegami.bank.application.port.output.ClientRepositoryPort;
 import com.bodegami.bank.application.port.output.PasswordHasherPort;
 import com.bodegami.bank.core.domain.Client;
 import com.bodegami.bank.application.port.input.RegisterClientUseCasePort;
+import com.bodegami.bank.core.domain.Email;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -25,7 +26,7 @@ public class RegisterClientUseCase implements RegisterClientUseCasePort {
         Client client = Client.register(
                 command.name(),
                 command.lastName(),
-                command.email(),
+                new Email(command.email().value()),
                 encodedPassword
         );
 

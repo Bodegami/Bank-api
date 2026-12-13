@@ -1,6 +1,7 @@
 package com.bodegami.bank.infrastructure.persistence.adapter;
 
 import com.bodegami.bank.core.domain.Client;
+import com.bodegami.bank.core.domain.Email;
 import com.bodegami.bank.core.domain.PasswordHash;
 import com.bodegami.bank.core.exception.EmailAlreadyRegisteredException;
 import org.junit.jupiter.api.Test;
@@ -48,9 +49,9 @@ class ClientRepositoryAdapterTest {
         return new Client(
                 null,
                 name,
-                ClientRepositoryAdapterTest.LAST_NAME,
-                ClientRepositoryAdapterTest.EMAIL,
-                new PasswordHash(ClientRepositoryAdapterTest.PASSWORD)
+                LAST_NAME,
+                new Email(EMAIL),
+                new PasswordHash(PASSWORD)
         );
     }
 }

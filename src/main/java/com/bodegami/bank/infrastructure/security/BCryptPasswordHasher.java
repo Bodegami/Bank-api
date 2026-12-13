@@ -1,6 +1,6 @@
 package com.bodegami.bank.infrastructure.security;
 
-import com.bodegami.bank.core.domain.RawPassword;
+import com.bodegami.bank.application.port.input.RawPassword;
 import com.bodegami.bank.application.port.output.PasswordHasherPort;
 import com.bodegami.bank.core.domain.PasswordHash;
 import org.springframework.security.crypto.password.PasswordEncoder;

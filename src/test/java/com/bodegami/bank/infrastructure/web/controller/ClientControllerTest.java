@@ -3,8 +3,10 @@ package com.bodegami.bank.infrastructure.web.controller;
 import com.bodegami.bank.application.port.input.RegisterClientCommand;
 import com.bodegami.bank.application.port.input.RegisterClientUseCasePort;
 import com.bodegami.bank.core.domain.Client;
+import com.bodegami.bank.application.port.input.RawEmail;
+import com.bodegami.bank.core.domain.Email;
 import com.bodegami.bank.core.domain.PasswordHash;
-import com.bodegami.bank.core.domain.RawPassword;
+import com.bodegami.bank.application.port.input.RawPassword;
 import com.bodegami.bank.core.exception.EmailAlreadyRegisteredException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -39,7 +41,8 @@ class ClientControllerTest {
 
     @Test
     void givenValidRequest_whenPost_thenReturns201WithLocation() throws Exception {
-        when(useCase.register(any())).thenReturn(new Client(1L, NAME, LAST_NAME, EMAIL, new PasswordHash(PASSWORD)));
+        when(useCase.register(any()))
+                .thenReturn(new Client(1L, NAME, LAST_NAME, new Email(EMAIL), new PasswordHash(PASSWORD)));
 
         String input = this.createJsonBody(NAME, LAST_NAME, EMAIL, PASSWORD);
 
@@ -69,13 +72,28 @@ class ClientControllerTest {
     }
 
     @Test
+    void givenInvalidEmailRequest_whenPost_thenReturns400WithError() throws Exception {
+        var invalidEmail = "invalidEmail@emailcom";
+        String input = this.createJsonBody(NAME, LAST_NAME, invalidEmail, PASSWORD);
+
+        mvc.perform(post("/clients")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(input))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Invalid email!"))
+                .andExpect(jsonPath("$.message")
+                        .value("Invalid Email format! Please, send a valid email format!"));
+    }
+
+    @Test
     void givenAlreadyRegisteredEmail_whenPost_thenReturns409WithError() throws Exception {
         String input = this.createJsonBody(NAME, LAST_NAME, EMAIL, PASSWORD);
 
         String expectedMessage = String.format("The e-mail '%s' already exists!", EMAIL);
         doThrow(new EmailAlreadyRegisteredException(expectedMessage, new Throwable("Data Integrity Violation!")))
                 .when(useCase)
-                .register(new RegisterClientCommand(NAME, LAST_NAME, EMAIL, new RawPassword(PASSWORD)));
+                .register(new RegisterClientCommand(NAME, LAST_NAME, new RawEmail(EMAIL), new RawPassword(PASSWORD)));
 
         mvc.perform(post("/clients")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -88,8 +106,8 @@ class ClientControllerTest {
 
     @ParameterizedTest
     @MethodSource("provideParametersForRequest")
-    void givenAnInvalidParameter_whenPost_thenReturns400WithError(String name, String lastName, String email, String password) throws Exception {
-        String input = this.createJsonBody(name, lastName, email, password);
+    void givenAnInvalidParameter_whenPost_thenReturns400WithError(String name, String lastName, String rawEmail, String password) throws Exception {
+        String input = this.createJsonBody(name, lastName, rawEmail, password);
 
         mvc.perform(post("/clients")
                         .contentType(MediaType.APPLICATION_JSON)

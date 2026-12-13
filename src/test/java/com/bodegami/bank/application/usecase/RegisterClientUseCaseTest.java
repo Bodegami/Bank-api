@@ -1,6 +1,7 @@
 package com.bodegami.bank.application.usecase;
 
-import com.bodegami.bank.core.domain.RawPassword;
+import com.bodegami.bank.application.port.input.RawEmail;
+import com.bodegami.bank.application.port.input.RawPassword;
 import com.bodegami.bank.application.port.input.RegisterClientCommand;
 import com.bodegami.bank.application.port.output.ClientRepositoryPort;
 import com.bodegami.bank.application.port.output.PasswordHasherPort;
@@ -63,12 +64,12 @@ class RegisterClientUseCaseTest {
         var captor = ArgumentCaptor.forClass(Client.class);
         verify(repository).create(captor.capture());
         assertNotEquals(email, captor.getValue().email());
-        assertEquals(email.toLowerCase(Locale.ROOT), captor.getValue().email());
+        assertEquals(email.toLowerCase(Locale.ROOT), captor.getValue().email().value());
     }
 
     private RegisterClientCommand createCommand(String name, String lastName, String email, String password) {
         return new RegisterClientCommand(
-                name, lastName, email, new RawPassword(password)
+                name, lastName, new RawEmail(email), new RawPassword(password)
         );
     }
 }

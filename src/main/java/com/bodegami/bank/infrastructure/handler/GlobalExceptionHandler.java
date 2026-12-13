@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.Instant;
 
 @RestControllerAdvice
-public class GlobalInterceptor {
+public class GlobalExceptionHandler {
 
     private static final HttpStatus BAD_REQUEST = HttpStatus.BAD_REQUEST;
     private static final HttpStatus CONFLICT = HttpStatus.CONFLICT;
